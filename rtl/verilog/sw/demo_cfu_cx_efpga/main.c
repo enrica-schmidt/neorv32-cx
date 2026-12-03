@@ -20,7 +20,7 @@
  **************************************************************************/
 /**@{*/
 /** UART BAUD rate */
-git#define BAUD_RATE   19200
+#define BAUD_RATE   19200
 //#define BAUD_RATE   1000000
 /**@}*/
 #define RTE_TERM_HL_ON  "\033[1;31m" // enable highlighting
@@ -231,18 +231,19 @@ int main() {
 
 //test CXU 0 (arithmetic)
   neorv32_cpu_csr_write(CSR_MCX_SELECTOR, 0x00000000); //write CX_ID=0 (bits 7 downto 0)
-  //err += test_instruction("CXU 0: addi", test_addi_hw(25, 3), test_addi_gold(25, 3));
-  //err += test_instruction("CXU 0: add", test_add_hw(896, 32), test_add_gold(896, 32));
+  err += test_instruction("CXU 0: addi", test_addi_hw(25, 3), test_addi_gold(25, 3));
+  err += test_instruction("CXU 0: add", test_add_hw(896, 32), test_add_gold(896, 32));
 
 //test CXU 1 (deadbeef)
   neorv32_cpu_csr_write(CSR_MCX_SELECTOR, 0x00000001); //write CX_ID=0 (bits 7 downto 0)
-  //err += test_instruction("CXU 1: deadbeef", test_deadbeef_hw(), test_deadbeef_gold());
-  //err += test_instruction("CXU 1: cafebabe", test_cafebabe_hw(), test_cafebabe_gold());
+  err += test_instruction("CXU 1: deadbeef", test_deadbeef_hw(), test_deadbeef_gold());
+  err += test_instruction("CXU 1: cafebabe", test_cafebabe_hw(), test_cafebabe_gold());
 
   if (err != 0) {
     neorv32_uart0_printf(RTE_TERM_HL_ON "ERROR! %u errors occurred. illegal_instr_counter: %u" RTE_TERM_HL_OFF "\n", err, illegal_instr_exception_count);
   } else {
     neorv32_uart0_printf("SUCCESS! -- CFU demo program completed successfully.\n");
+    neorv32_uart0_printf("SIM_DONE\n");
   }
   
   return 0;

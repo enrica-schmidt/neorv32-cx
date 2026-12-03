@@ -7,29 +7,40 @@
 // Licensed under the BSD-3-Clause license, see LICENSE for details.                //
 // SPDX-License-Identifier: BSD-3-Clause                                            //
 // ================================================================================ //
-
+`include "neorv32_defs.vh"
 module neorv32_cpu_alu_cfu (
   // global control
-  input         clk_i,    // global clock, rising edge
-  input         rstn_i,   // global reset, low-active, async
+  input  logic        clk_i,    // global clock, rising edge
+  input  logic        rstn_i,   // global reset, low-active, async
   // CSR interface
-  input         csr_we_i,
-  input  [11:0] csr_addr_i,
-  input  [31:0] csr_wdata_i,
-  output [31:0] csr_rdata_o,
+  input  logic        csr_we_i,
+  input  logic [11:0] csr_addr_i,
+  input  logic [31:0] csr_wdata_i,
+  output logic [31:0] csr_rdata_o,
 
   // request
-  input         start_i,  // start trigger, single-shot
-  input  [31:0] inst_i,   // full instruction word
-  input  [31:0] rs1_i,    // register source operand 1
-  input  [31:0] rs2_i,    // register source operand 2
+  input  logic        start_i,  // start trigger, single-shot
+  input  logic [31:0] inst_i,   // full instruction word
+  input  logic [31:0] rs1_i,    // register source operand 1
+  input  logic [31:0] rs2_i,    // register source operand 2
   // response
-  output [31:0] result_o, // operation result
-  output        valid_o   // operation done; result valid
+  output logic [31:0] result_o, // operation result
+  output logic        valid_o   // operation done; result valid
 );
-/*
+
   parameter CXU_DATA_W   = 32;
   parameter CXU_STATUS_W = 3;
+
+  /*
+  localparam logic [11:0] csr_cx_index_c     = 12'h800;
+  localparam logic [11:0] csr_cx_status_c    = 12'h801;
+  localparam logic [11:0] csr_mcx_selector_c = 12'hbc0;
+  localparam logic [11:0] csr_mcx_table_c    = 12'hbc1;
+  localparam logic [11:0] csr_guid_0_c       = 12'h802;
+  localparam logic [11:0] csr_guid_1_c       = 12'h803;
+  localparam logic [11:0] csr_guid_2_c       = 12'h804;
+  localparam logic [11:0] csr_guid_3_c       = 12'h805;
+  */
 
   //CSRs
   reg [31:0] csr_mcx_selector;
@@ -41,9 +52,9 @@ module neorv32_cpu_alu_cfu (
   reg [31:0] csr_guid_2;
   reg [31:0] csr_guid_3;
 
-  wire [31:0]              req_instr;
-  wire [CXU_DATA_W - 1:0]  req_data0;
-  wire [CXU_DATA_W - 1:0]  req_data1;
+  wire [31:0]              req_instr_0, req_instr_1;
+  wire [CXU_DATA_W - 1:0]  req_data0_0, req_data0_1;
+  wire [CXU_DATA_W - 1:0]  req_data1_0, req_data1_1;
 
   wire                     req_valid_0;
   wire [CXU_STATUS_W -1:0] resp_status_0;
@@ -59,8 +70,110 @@ module neorv32_cpu_alu_cfu (
   wire [31:0] efpga_self_write_data;
   wire [127:0] cx_guid;
 
+  assign cx_guid = {csr_guid_3, csr_guid_2, csr_guid_1, csr_guid_0};
+  //assign result_o = '0;
+  //assign valid_o  = 1'b0;
   
-*/
+
+  assign efpga_uio_bot_uin = {59'b0, req_valid_1, 59'b0, req_valid_0};
+  assign efpga_uio_top_uin = {24'b0, req_data1_0, req_data0_0, req_instr_0};
+  assign resp_status_0     = {efpga_uio_bot_uout[CXU_DATA_W + 2: CXU_DATA_W]};
+  assign resp_data_0       = {efpga_uio_bot_uout[CXU_DATA_W - 1:0]};
+  assign resp_status_1     = {efpga_uio_bot_uout[60 + CXU_DATA_W + 2: 60 + CXU_DATA_W]};
+  assign resp_data_1       = {efpga_uio_bot_uout[60 + CXU_DATA_W - 1: 60]};
+  
+
+  //write access
+  always_ff @(posedge clk_i or negedge rstn_i) begin
+    if (!rstn_i) begin
+      csr_mcx_selector <= '0;
+      csr_cx_status    <= '0;
+      csr_mcx_table    <= '0;
+      csr_cx_index     <= '0;
+      csr_guid_0       <= '0;
+      csr_guid_1       <= '0;
+      csr_guid_2       <= '0;
+      csr_guid_3       <= '0;
+    end else if (csr_we_i) begin
+      case (csr_addr_i)
+        `CSR_MCX_SELECTOR_C : csr_mcx_selector <= csr_wdata_i;
+        `CSR_CX_STATUS_C    : csr_cx_status    <= csr_wdata_i[6:0];
+        `CSR_MCX_TABLE_C    : csr_mcx_table    <= csr_wdata_i[31:12];
+        `CSR_CX_INDEX_C     : csr_cx_index     <= csr_wdata_i[9:0];
+        `CSR_GUID_0_C       : csr_guid_0       <= csr_wdata_i;
+        `CSR_GUID_1_C       : csr_guid_1       <= csr_wdata_i;
+        `CSR_GUID_2_C       : csr_guid_2       <= csr_wdata_i;
+        `CSR_GUID_3_C       : csr_guid_3       <= csr_wdata_i;
+      endcase
+    end
+  end
+
+  //read access
+  always_comb begin
+    csr_rdata_o = '0;
+    case (csr_addr_i)
+      `CSR_MCX_SELECTOR_C : csr_rdata_o = csr_mcx_selector;
+      `CSR_CX_STATUS_C    : csr_rdata_o = {{(CXU_DATA_W-7){1'b0}}, csr_cx_status};
+      `CSR_MCX_TABLE_C    : csr_rdata_o = {csr_mcx_table, 12'b0};
+      `CSR_CX_INDEX_C     : csr_rdata_o = {{(CXU_DATA_W-10){1'b0}}, csr_cx_index};
+      `CSR_GUID_0_C       : csr_rdata_o = csr_guid_0;
+      `CSR_GUID_1_C       : csr_rdata_o = csr_guid_1;
+      `CSR_GUID_2_C       : csr_rdata_o = csr_guid_2;
+      `CSR_GUID_3_C       : csr_rdata_o = csr_guid_3;
+      default            : csr_rdata_o = '0;
+    endcase
+  end
+
+  neorv32_cfu_switch #(
+    .CXU_DATA_W(CXU_DATA_W),
+    .CXU_STATUS_W(CXU_STATUS_W)
+    ) cfu_switch_i (
+    //.clk_i(clk_i),
+    //.rstn_i(rstn_i),
+    .start_i(start_i),
+    .cxu_id_i(csr_mcx_selector[7:0]),
+    .inst_i(inst_i),
+    .rs1_i(rs1_i),
+    .rs2_i(rs2_i),
+    .result_o(result_o),
+    .valid_o(valid_o),
+    .req_valid_0(req_valid_0),
+    .req_instr_0(req_instr_0),
+    .req_data0_0(req_data0_0),
+    .req_data1_0(req_data1_0),
+    .resp_status_0(resp_status_0),
+    .resp_data_0(resp_data_0),
+    .req_valid_1(req_valid_1),
+    .req_instr_1(req_instr_1),
+    .req_data0_1(req_data0_1),
+    .req_data1_1(req_data1_1),
+    .resp_status_1(resp_status_1),
+    .resp_data_1(resp_data_1)
+  );
+
+  neorv32_cfu_cxu_arithmetic #(
+    .CXU_DATA_W(CXU_DATA_W),
+    .CXU_STATUS_W(CXU_STATUS_W)
+    ) cxu0 (
+    //.req_valid(req_valid_0),
+    .req_instr(req_instr_0),
+    .req_data0(req_data0_0),
+    .req_data1(req_data1_0),
+    .resp_status(resp_status_0),
+    .resp_data(resp_data_0)
+  );
+
+  neorv32_cfu_cxu_deadbeef #(
+    .CXU_DATA_W(CXU_DATA_W),
+    .CXU_STATUS_W(CXU_STATUS_W)
+    ) cxu1 (
+    //.req_valid(req_valid_0),
+    .req_instr(req_instr_1),
+    .req_data0(req_data0_1),
+    .req_data1(req_data1_1),
+    .resp_status(resp_status_1),
+    .resp_data(resp_data_1)
+  );
 
 endmodule
 

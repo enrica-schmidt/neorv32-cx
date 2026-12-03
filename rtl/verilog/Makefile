@@ -13,7 +13,7 @@ all: clean convert sim
 
 # Executables
 GHDL ?= ghdl
-SIMULATOR ?= iverilog
+SIMULATOR ?= verilator
 
 # Build directory
 BUILD ?= build
@@ -27,17 +27,17 @@ NEORV32_SRCS  := $(subst $$NEORV32_HOME,$(NEORV32_HOME),$(NEORV32_FFILE))
 WRAPPER ?= neorv32_verilog_wrapper
 
 # Exclude default core files (to replace them by custom Verilog modules)
-VHDL_EXCLUDE ?=
+VHDL_EXCLUDE ?= neorv32_cpu_alu_cfu.vhd neorv32_imem.vhd
 VHDL_SRC = $(filter-out $(addprefix %,$(VHDL_EXCLUDE)),$(NEORV32_SRCS))
 
 # Verilog sources
-VERILOG_SRC ?=
+VERILOG_SRC ?= cfu_cx_efpga/*.v
 VERILOG_TB ?= neorv32_verilog_tb.v
 VERILOG_SRCS = $(VERILOG_TB) $(WRAPPER).v $(VERILOG_SRC)
 
 # Simulation
-VERILATOR_ARGS = -Wno-fatal --binary --Mdir $(BUILD)
-ICARUS_ARGS =
+VERILATOR_ARGS = -Wno-fatal --binary --Mdir $(BUILD) -Icfu_cx_efpga
+ICARUS_ARGS = -g2012
 
 # Dump waveform data
 DUMP_WAVE ?= 0

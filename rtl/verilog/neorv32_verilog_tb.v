@@ -31,7 +31,7 @@ module neorv32_verilog_tb;
     nrst = 0;
     #100; // active reset for 100 * timescale = 100 ns
     nrst = 1;
-    #(10000 * 15_000_000);
+    #(1000 * 15_000_000);
     // if we reach this the simulation has failed
     $display("[TB] Simulation terminated (time out)!");
     $finish; // terminate
@@ -83,14 +83,15 @@ module neorv32_verilog_tb;
           end
         end
       end
-      // check for result string: "NEORV32" is sent by the default bootloader right after reset
-      if ((uart_log[0] == "N") &&
-          (uart_log[1] == "E") &&
-          (uart_log[2] == "O") &&
-          (uart_log[3] == "R") &&
-          (uart_log[4] == "V") &&
-          (uart_log[5] == "3") &&
-          (uart_log[6] == "2")) begin
+      // check for result string: "SIM_DONE" needs to be sent by main.c when simulation has terminated
+      if ((uart_log[0] == "S") &&
+          (uart_log[1] == "I") &&
+          (uart_log[2] == "M") &&
+          (uart_log[3] == "_") &&
+          (uart_log[4] == "D") &&
+          (uart_log[5] == "O") &&
+          (uart_log[6] == "N") &&
+          (uart_log[7] == "E")) begin
         $display("\n[TB] Simulation successful!");
         $finish; // terminate
       end
