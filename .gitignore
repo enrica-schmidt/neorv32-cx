@@ -41,3 +41,8 @@ riscof_work
 # generated documentation stuff
 /docs/doxygen_build/
 /docs/public/
+
+
+sim/neorv32_tb
+rtl/verilog/neorv32_verilog_wrapper
+#rtl/fabulous_efpga_neorv_cx/
