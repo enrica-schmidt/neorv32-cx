@@ -116,8 +116,14 @@ module sequential_16bit_en_tb ();
             if (UIO_TOP_UOUT[27:0] !== T_top_gold) have_errors = 1'b1;
         end
 
-        if (have_errors) $fatal;
-        else $finish;
+        if (have_errors) begin
+            $display("ERROR! an error occurred");
+            $fatal;
+        end
+        else begin
+            $display("SUCCESSFUL! no errors");
+            $finish;
+        end
     end
 
 endmodule
