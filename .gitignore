@@ -45,4 +45,9 @@ riscof_work
 
 sim/neorv32_tb
 rtl/verilog/neorv32_verilog_wrapper
-#rtl/fabulous_efpga_neorv_cx/
+# rtl/fabulous_efpga_neorv_cx/
+rtl/fabulous_efpga_neorv_cx/.FABulous/
+rtl/fabulous_efpga_neorv_cx/eFPGA_geometry.csv
+rtl/fabulous_efpga_neorv_cx/user_design/sequential_16bit_en_npnr_log.txt
+*.csv
+# rtl/fabulous_efpga_neorv_cx/user_design/sequential_16bit_en_npnr_log.txt
