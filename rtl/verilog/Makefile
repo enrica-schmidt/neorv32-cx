@@ -31,7 +31,7 @@ VHDL_EXCLUDE ?= neorv32_cpu_alu_cfu.vhd neorv32_imem.vhd
 VHDL_SRC = $(filter-out $(addprefix %,$(VHDL_EXCLUDE)),$(NEORV32_SRCS))
 
 # Verilog sources
-VERILOG_SRC ?= cfu_cx_efpga/*.v
+VERILOG_SRC ?= $(wildcard cfu_cx_efpga/*.v) $(wildcard cfu_cx_efpga/fabric_files/*.v)
 VERILOG_TB ?= neorv32_verilog_tb.v
 VERILOG_SRCS = $(VERILOG_TB) $(WRAPPER).v $(VERILOG_SRC)
 
@@ -94,6 +94,33 @@ endif
 ifeq ($(DUMP_WAVE), 1)
 	@echo "Dumping waveform data to 'wave.fst'"
 endif
+
+.PHONY: fabric_build_demo_fabric fabric_generate_bitstream fabric_run_simulation sw_get_main setup sim_neorv_with_fabric
+
+fabric_build_demo_fabric:
+	$(MAKE) -C ../fabulous_efpga_neorv_cx/Test/ build_demo_fabric
+	mkdir -p ./cfu_cx_efpga/fabric_files/ && cp -r ../fabulous_efpga_neorv_cx/Test/build/fabric_files/ ./cfu_cx_efpga/fabric_files/
+
+fabric_generate_bitstream: 
+	$(MAKE) -C ../fabulous_efpga_neorv_cx/Test/ build_test_design
+	rm -f ./cfu_cx_efpga/bitstream/bitstream.hex ./cfu_cx_efpga/bitstream/bitstream.vh
+	mkdir -p bitstream/ && cp ../fabulous_efpga_neorv_cx/Test/build/sequential_16bit_en.hex ./bitstream/bitstream.hex
+	mkdir -p bitstream/ && cp ../fabulous_efpga_neorv_cx/Test/build/sequential_16bit_en.vh ./bitstream/bitstream.vh
+
+fabric_run_simulation:
+	$(MAKE) -C ../fabulous_efpga_neorv_cx/Test/ run_simulation
+
+sw_get_main:
+	$(MAKE) -C sw/demo_cfu_cx_efpga/ USER_FLAGS=-DUART0_SIM_MODE clean hex
+	cp sw/demo_cfu_cx_efpga/neorv32_raw_exe.hex ./cfu_cx_efpga/neorv32_raw_exe.hex
+	$(MAKE) -C sw/demo_cfu_cx_efpga/ clean
+
+setup: fabric_build_demo_fabric fabric_generate_bitstream sw_get_main
+
+sim_neorv_with_fabric: 
+	$(MAKE) setup
+	$(MAKE) clean convert sim
+
 
 # -----------------------------------------------------------------------------
 # Help

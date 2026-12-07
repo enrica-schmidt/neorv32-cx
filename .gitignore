@@ -51,3 +51,5 @@ rtl/fabulous_efpga_neorv_cx/eFPGA_geometry.csv
 rtl/fabulous_efpga_neorv_cx/user_design/sequential_16bit_en_npnr_log.txt
 *.csv
 # rtl/fabulous_efpga_neorv_cx/user_design/sequential_16bit_en_npnr_log.txt
+rtl/verilog/cfu_cx_efpga/fabric_files
+rtl/verilog/bitstream
