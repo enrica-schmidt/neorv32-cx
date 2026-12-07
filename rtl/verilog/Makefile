@@ -155,6 +155,7 @@ help:
 	@echo ""
 	@echo "Example: Replace the default NEORV32 DMEM RAM component by a custom Verilog module."
 	@echo "  make VHDL_EXCLUDE=neorv32_dmem.vhd VERILOG_SRC=modules/neorv32_dmem.v clean convert sim"
+	@echo "--------use sim_neorv_with_fabric to build the fabric, generate bitstream, compile main.c, copy files, convert vhdl to verilog and simulate everything"
 
 # -----------------------------------------------------------------------------
 # Clean up
