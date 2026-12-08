@@ -118,7 +118,7 @@ sw_get_main:
 setup: fabric_build_demo_fabric fabric_generate_bitstream sw_get_main
 
 sim_neorv_with_fabric: 
-# 	$(MAKE) setup
+	$(MAKE) setup
 	$(MAKE) clean convert sim
 
 
