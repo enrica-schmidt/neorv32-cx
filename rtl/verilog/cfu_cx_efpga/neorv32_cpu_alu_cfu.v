@@ -127,7 +127,7 @@ module neorv32_cpu_alu_cfu (
   neorv32_cfu_switch #(
     .CXU_DATA_W(CXU_DATA_W),
     .CXU_STATUS_W(CXU_STATUS_W)
-    ) cfu_switch_i (
+  ) cfu_switch_i (
     //.clk_i(clk_i),
     //.rstn_i(rstn_i),
     .start_i(start_i),
@@ -154,7 +154,7 @@ module neorv32_cpu_alu_cfu (
   neorv32_cfu_cxu_arithmetic #(
     .CXU_DATA_W(CXU_DATA_W),
     .CXU_STATUS_W(CXU_STATUS_W)
-    ) cxu0 (
+  ) cxu0 (
     //.req_valid(req_valid_0),
     .req_instr(req_instr_0),
     .req_data0(req_data0_0),
@@ -166,13 +166,39 @@ module neorv32_cpu_alu_cfu (
   neorv32_cfu_cxu_deadbeef #(
     .CXU_DATA_W(CXU_DATA_W),
     .CXU_STATUS_W(CXU_STATUS_W)
-    ) cxu1 (
+  ) cxu1 (
     //.req_valid(req_valid_0),
     .req_instr(req_instr_1),
     .req_data0(req_data0_1),
     .req_data1(req_data1_1),
     .resp_status(resp_status_1),
     .resp_data(resp_data_1)
+  );
+
+  eFPGA_top #(
+    .include_eFPGA(1),
+    .NumberOfRows(4),
+    .NumberOfCols(8),
+    .FrameBitsPerRow(32),
+    .MaxFramesPerCol(20),
+    .desync_flag(20),
+    .FrameSelectWidth(5),
+    .RowSelectWidth(5)
+  ) efpga (
+    .UIO_BOT_UIN(efpga_uio_bot_uin),
+    .UIO_BOT_UOUT(efpga_uio_bot_uout),
+    .UIO_TOP_UIN(efpga_uio_top_uin),
+    .UIO_TOP_UOUT(efpga_uio_top_uout),
+    //Config related ports
+    .CLK(clk_i),
+    .resetn(rstn_i),
+    .SelfWriteStrobe(),
+    .SelfWriteData(),
+    .Rx(),
+    .ComActive(),
+    .ReceiveLED(),
+    .s_clk(),
+    .s_data()
   );
 
 endmodule

@@ -31,12 +31,12 @@ VHDL_EXCLUDE ?= neorv32_cpu_alu_cfu.vhd neorv32_imem.vhd
 VHDL_SRC = $(filter-out $(addprefix %,$(VHDL_EXCLUDE)),$(NEORV32_SRCS))
 
 # Verilog sources
-VERILOG_SRC ?= $(wildcard cfu_cx_efpga/*.v) $(wildcard cfu_cx_efpga/fabric_files/*.v)
+VERILOG_SRC ?= $(wildcard cfu_cx_efpga/*.v) $(filter-out cfu_cx_efpga/fabric_files/gf180mcuD_latchmap.v,$(wildcard cfu_cx_efpga/fabric_files/*.v))
 VERILOG_TB ?= neorv32_verilog_tb.v
 VERILOG_SRCS = $(VERILOG_TB) $(WRAPPER).v $(VERILOG_SRC)
 
 # Simulation
-VERILATOR_ARGS = -Wno-fatal --binary --Mdir $(BUILD) -Icfu_cx_efpga
+VERILATOR_ARGS = -Wno-fatal --binary --Mdir $(BUILD) -Icfu_cx_efpga --top-module neorv32_verilog_tb
 ICARUS_ARGS = -g2012
 
 # Dump waveform data
@@ -99,7 +99,7 @@ endif
 
 fabric_build_demo_fabric:
 	$(MAKE) -C ../fabulous_efpga_neorv_cx/Test/ build_demo_fabric
-	mkdir -p ./cfu_cx_efpga/fabric_files/ && cp -r ../fabulous_efpga_neorv_cx/Test/build/fabric_files/ ./cfu_cx_efpga/fabric_files/
+	rm -rf ./cfu_cx_efpga/fabric_files/ && mkdir -p ./cfu_cx_efpga/fabric_files/ && cp -r ../fabulous_efpga_neorv_cx/Test/build/fabric_files/ ./cfu_cx_efpga/
 
 fabric_generate_bitstream: 
 	$(MAKE) -C ../fabulous_efpga_neorv_cx/Test/ build_test_design
@@ -118,7 +118,7 @@ sw_get_main:
 setup: fabric_build_demo_fabric fabric_generate_bitstream sw_get_main
 
 sim_neorv_with_fabric: 
-	$(MAKE) setup
+# 	$(MAKE) setup
 	$(MAKE) clean convert sim
 
 
