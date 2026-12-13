@@ -74,15 +74,6 @@ module neorv32_cpu_alu_cfu (
   //assign result_o = '0;
   //assign valid_o  = 1'b0;
   
-
-  assign efpga_uio_bot_uin = {59'b0, req_valid_1, 59'b0, req_valid_0};
-  assign efpga_uio_top_uin = {24'b0, req_data1_0, req_data0_0, req_instr_0};
-  assign resp_status_0     = {efpga_uio_bot_uout[CXU_DATA_W + 2: CXU_DATA_W]};
-  assign resp_data_0       = {efpga_uio_bot_uout[CXU_DATA_W - 1:0]};
-  assign resp_status_1     = {efpga_uio_bot_uout[60 + CXU_DATA_W + 2: 60 + CXU_DATA_W]};
-  assign resp_data_1       = {efpga_uio_bot_uout[60 + CXU_DATA_W - 1: 60]};
-  
-
   //write access
   always_ff @(posedge clk_i or negedge rstn_i) begin
     if (!rstn_i) begin
@@ -151,29 +142,36 @@ module neorv32_cpu_alu_cfu (
     .resp_data_1(resp_data_1)
   );
 
-  neorv32_cfu_cxu_arithmetic #(
-    .CXU_DATA_W(CXU_DATA_W),
-    .CXU_STATUS_W(CXU_STATUS_W)
-  ) cxu0 (
-    //.req_valid(req_valid_0),
-    .req_instr(req_instr_0),
-    .req_data0(req_data0_0),
-    .req_data1(req_data1_0),
-    .resp_status(resp_status_0),
-    .resp_data(resp_data_0)
-  );
+  // neorv32_cfu_cxu_arithmetic #(
+  //   .CXU_DATA_W(CXU_DATA_W),
+  //   .CXU_STATUS_W(CXU_STATUS_W)
+  // ) cxu0 (
+  //   //.req_valid(req_valid_0),
+  //   .req_instr(req_instr_0),
+  //   .req_data0(req_data0_0),
+  //   .req_data1(req_data1_0),
+  //   .resp_status(resp_status_0),
+  //   .resp_data(resp_data_0)
+  // );
 
-  neorv32_cfu_cxu_deadbeef #(
-    .CXU_DATA_W(CXU_DATA_W),
-    .CXU_STATUS_W(CXU_STATUS_W)
-  ) cxu1 (
-    //.req_valid(req_valid_0),
-    .req_instr(req_instr_1),
-    .req_data0(req_data0_1),
-    .req_data1(req_data1_1),
-    .resp_status(resp_status_1),
-    .resp_data(resp_data_1)
-  );
+  // neorv32_cfu_cxu_deadbeef #(
+  //   .CXU_DATA_W(CXU_DATA_W),
+  //   .CXU_STATUS_W(CXU_STATUS_W)
+  // ) cxu1 (
+  //   //.req_valid(req_valid_0),
+  //   .req_instr(req_instr_1),
+  //   .req_data0(req_data0_1),
+  //   .req_data1(req_data1_1),
+  //   .resp_status(resp_status_1),
+  //   .resp_data(resp_data_1)
+  // );
+
+  assign efpga_uio_bot_uin = {59'b0, req_valid_1, 59'b0, req_valid_0};
+  assign efpga_uio_top_uin = {24'b0, req_data1_0, req_data0_0, req_instr_0};
+  assign resp_status_0     = {efpga_uio_bot_uout[CXU_DATA_W + 2: CXU_DATA_W]};
+  assign resp_data_0       = {efpga_uio_bot_uout[CXU_DATA_W - 1:0]};
+  assign resp_status_1     = {efpga_uio_bot_uout[60 + CXU_DATA_W + 2: 60 + CXU_DATA_W]};
+  assign resp_data_1       = {efpga_uio_bot_uout[60 + CXU_DATA_W - 1: 60]};
 
   eFPGA_top #(
     .include_eFPGA(1),
