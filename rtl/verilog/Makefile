@@ -39,6 +39,17 @@ VERILOG_SRCS = $(VERILOG_TB) $(WRAPPER).v $(VERILOG_SRC)
 VERILATOR_ARGS = -Wno-fatal --binary --Mdir $(BUILD) -Icfu_cx_efpga --top-module neorv32_verilog_tb
 ICARUS_ARGS = -g2012
 
+# Emulation
+# Emulation (hardwired bitstream via .vh)
+EMULATE ?= 0
+BITSTREAM_VH ?= bitstream/bitstream.vh 
+EMULATE_CONFIG_FALLBACK_VH ?= bitstream/x7_config_fallback.vh
+
+ifeq ($(EMULATE), 1)
+VERILATOR_ARGS += -DEMULATION -I$(dir $(BITSTREAM_VH)) $(BITSTREAM_VH) $(EMULATE_CONFIG_FALLBACK_VH)
+ICARUS_ARGS    += -D EMULATION -I$(dir $(BITSTREAM_VH)) $(BITSTREAM_VH) $(EMULATE_CONFIG_FALLBACK_VH)
+endif
+
 # Dump waveform data
 DUMP_WAVE ?= 0
 ifeq ($(DUMP_WAVE), 1)
@@ -95,7 +106,7 @@ ifeq ($(DUMP_WAVE), 1)
 	@echo "Dumping waveform data to 'wave.fst'"
 endif
 
-.PHONY: fabric_build_demo_fabric fabric_generate_bitstream fabric_run_simulation sw_get_main setup sim_neorv_with_fabric
+.PHONY: fabric_build_demo_fabric fabric_generate_bitstream fabric_run_simulation sw_get_main setup sim_neorv_with_fabric emulate_neorv_with_fabric
 
 fabric_build_demo_fabric:
 	$(MAKE) -C ../fabulous_efpga_neorv_cx/Test/ build_demo_fabric
@@ -120,6 +131,11 @@ setup: fabric_build_demo_fabric fabric_generate_bitstream sw_get_main
 sim_neorv_with_fabric: 
 	$(MAKE) setup
 	$(MAKE) clean convert sim
+
+emulate_neorv_with_fabric: 
+	$(MAKE) setup
+	$(MAKE) clean convert
+	$(MAKE) sim EMULATE=1
 
 
 # -----------------------------------------------------------------------------
