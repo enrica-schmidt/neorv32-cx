@@ -43,7 +43,7 @@ ICARUS_ARGS = -g2012
 # Emulation (hardwired bitstream via .vh)
 EMULATE ?= 0
 BITSTREAM_VH ?= bitstream/bitstream.vh 
-EMULATE_CONFIG_FALLBACK_VH ?= bitstream/x7_config_fallback.vh
+EMULATE_CONFIG_FALLBACK_VH ?= bitstream/x11_config_fallback.vh
 
 ifeq ($(EMULATE), 1)
 VERILATOR_ARGS += -DEMULATION -I$(dir $(BITSTREAM_VH)) $(BITSTREAM_VH) $(EMULATE_CONFIG_FALLBACK_VH)

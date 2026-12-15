@@ -64,8 +64,8 @@ module neorv32_cpu_alu_cfu (
   wire [CXU_STATUS_W -1:0] resp_status_1;
   wire [CXU_DATA_W - 1:0]  resp_data_1;
 
-  wire [119:0] efpga_uio_bot_uin, efpga_uio_bot_uout;
-  wire [119:0] efpga_uio_top_uin, efpga_uio_top_uout;
+  wire [159:0] efpga_uio_bot_uin, efpga_uio_bot_uout;
+  wire [159:0] efpga_uio_top_uin, efpga_uio_top_uout;
   wire efpga_self_write_strobe, efpga_com_active, efpga_receive_led;
   wire [31:0] efpga_self_write_data;
   wire [127:0] cx_guid;
@@ -166,12 +166,14 @@ module neorv32_cpu_alu_cfu (
   //   .resp_data(resp_data_1)
   // );
 
-  assign efpga_uio_bot_uin = {59'b0, req_valid_1, 59'b0, req_valid_0};
-  assign efpga_uio_top_uin = {24'b0, req_data1_0, req_data0_0, req_instr_0};
-  assign resp_status_0     = {efpga_uio_bot_uout[CXU_DATA_W + 2: CXU_DATA_W]};
+  localparam offset = 80;
+
+  assign efpga_uio_bot_uin = {43'b0, req_data1_1[31:28], req_instr_1, req_valid_1, 43'b0, req_data1_0[31:28], req_instr_0, req_valid_0};
+  assign efpga_uio_top_uin = {20'b0, req_data1_1[27:0], req_data0_1, 20'b0, req_data1_0[27:0], req_data0_0};
+  assign resp_status_0     = {efpga_uio_bot_uout[CXU_DATA_W + (CXU_STATUS_W - 1): CXU_DATA_W]};
   assign resp_data_0       = {efpga_uio_bot_uout[CXU_DATA_W - 1:0]};
-  assign resp_status_1     = {efpga_uio_bot_uout[60 + CXU_DATA_W + 2: 60 + CXU_DATA_W]};
-  assign resp_data_1       = {efpga_uio_bot_uout[60 + CXU_DATA_W - 1: 60]};
+  assign resp_status_1     = {efpga_uio_bot_uout[offset + CXU_DATA_W + (CXU_STATUS_W - 1): offset + CXU_DATA_W]};
+  assign resp_data_1       = {efpga_uio_bot_uout[offset + CXU_DATA_W - 1: offset]};
 
   eFPGA_top #(
     .include_eFPGA(1),

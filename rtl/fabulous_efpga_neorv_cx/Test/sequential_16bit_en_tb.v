@@ -37,12 +37,16 @@ module sequential_16bit_en_tb ();
     );
 
 
-    wire [27:0] I_top_gold, T_top_gold;
+    wire [119:0] uio_top_out_gold, uio_bot_out_gold;
     sequential_16bit_en dut_i (
         .clk   (CLK       ),
-        .io_out(I_top_gold),
-        .io_oeb(T_top_gold),
-        .io_in (UIO_TOP_UIN[27:0])
+        .io_top_in(UIO_TOP_UIN),
+        .io_bot_in(UIO_BOT_UIN),
+        .io_top_out(uio_top_out_gold),
+        .io_bot_out(uio_bot_out_gold)
+        // .io_out(I_top_gold),
+        // .io_oeb(T_top_gold),
+        // .io_in (UIO_TOP_UIN[27:0])
     );
 
     //assign T_top_gold = ~oeb_gold;
@@ -110,10 +114,9 @@ module sequential_16bit_en_tb ();
         UIO_TOP_UIN[27:0] = 28'b0000_0000_0000_0000_0000_0000_0010;
         for (i = 0; i < 100; i = i + 1) begin
             @(negedge CLK);
-            $display("fabric(I_top: UIO_BOT_UOUT) = 0x%X gold = 0x%X, fabric(T_top: UIO_TOP_UOUT) = 0x%X gold = 0x%X", UIO_BOT_UOUT[27:0],
-                I_top_gold, UIO_TOP_UOUT[27:0], T_top_gold);
-            if (UIO_BOT_UOUT[27:0] !== I_top_gold) have_errors = 1'b1;
-            if (UIO_TOP_UOUT[27:0] !== T_top_gold) have_errors = 1'b1;
+            $display("fabric top_in = 0x%0X, bot_in = 0x%0X, top_out = 0x%0X, top_out_gold = 0x%0X, bot_out = 0x%0X, bot_out_gold = 0x%0X", UIO_TOP_UIN, UIO_BOT_UIN, UIO_TOP_UOUT, uio_top_out_gold, UIO_BOT_UOUT, uio_bot_out_gold);
+            if (UIO_BOT_UOUT !== uio_bot_out_gold) have_errors = 1'b1;
+            if (UIO_TOP_UOUT !== uio_top_out_gold) have_errors = 1'b1;
         end
 
         if (have_errors) begin
