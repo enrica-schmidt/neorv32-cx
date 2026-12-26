@@ -58,11 +58,14 @@ module neorv32_cpu_alu_cfu (
   wire efpga_self_write_strobe, efpga_com_active, efpga_receive_led;
   wire [31:0] efpga_self_write_data;
   wire [127:0] cx_guid;
+  reg [3:0] new_guid_requested = 4'b0;
+  wire cxu_available = 1'b0;
+  wire [0:0] cxu_slot; //width of cxu id cx spec
 
   assign cx_guid = {csr_guid_3, csr_guid_2, csr_guid_1, csr_guid_0};
   //assign result_o = '0;
   //assign valid_o  = 1'b0;
-  
+
   //write access
   always_ff @(posedge clk_i or negedge rstn_i) begin
     if (!rstn_i) begin
@@ -80,12 +83,26 @@ module neorv32_cpu_alu_cfu (
         `CSR_CX_STATUS_C    : csr_cx_status    <= csr_wdata_i[6:0];
         `CSR_MCX_TABLE_C    : csr_mcx_table    <= csr_wdata_i[31:12];
         `CSR_CX_INDEX_C     : csr_cx_index     <= csr_wdata_i[9:0];
-        `CSR_GUID_0_C       : csr_guid_0       <= csr_wdata_i;
-        `CSR_GUID_1_C       : csr_guid_1       <= csr_wdata_i;
-        `CSR_GUID_2_C       : csr_guid_2       <= csr_wdata_i;
-        `CSR_GUID_3_C       : csr_guid_3       <= csr_wdata_i;
+        `CSR_GUID_0_C       : begin
+                                csr_guid_0            <= csr_wdata_i;
+                                new_guid_requested[0] <= 1'b1;
+                              end
+        `CSR_GUID_1_C       : begin
+                                csr_guid_1            <= csr_wdata_i;
+                                new_guid_requested[1] <= 1'b1;
+                              end
+        `CSR_GUID_2_C       : begin
+                                csr_guid_2            <= csr_wdata_i;
+                                new_guid_requested[2] <= 1'b1;
+                              end
+        `CSR_GUID_3_C       : begin
+                                csr_guid_3            <= csr_wdata_i;
+                                new_guid_requested[3] <= 1'b1;
+                              end
+        default             : ;
       endcase
     end
+    if (&new_guid_requested) new_guid_requested <= 4'b0;
   end
 
   //read access
@@ -100,7 +117,7 @@ module neorv32_cpu_alu_cfu (
       `CSR_GUID_1_C       : csr_rdata_o = csr_guid_1;
       `CSR_GUID_2_C       : csr_rdata_o = csr_guid_2;
       `CSR_GUID_3_C       : csr_rdata_o = csr_guid_3;
-      default            : csr_rdata_o = '0;
+      default             : csr_rdata_o = '0;
     endcase
   end
 
@@ -181,13 +198,25 @@ module neorv32_cpu_alu_cfu (
     //Config related ports
     .CLK(clk_i),
     .resetn(rstn_i),
-    .SelfWriteStrobe(),
-    .SelfWriteData(),
+    .SelfWriteStrobe(efpga_self_write_strobe),
+    .SelfWriteData(efpga_self_write_data),
     .Rx(),
     .ComActive(),
     .ReceiveLED(),
     .s_clk(),
     .s_data()
+  );
+
+
+  //when new guid is requested (all four guid csrs have been written), this module checks if the cxu corresponding to that guid is present on the efpga, if not, configures it. asserts cxu_available as soon as the cxu is available (with or without reconfiguration)
+  neorv32_cfu_config_efpga config_efpga (
+    .clk(clk_i),
+    .resetn(rstn_i),
+    .new_guid_requested(&new_guid_requested),
+    .cx_guid(cx_guid),
+    .SelfWriteData(efpga_self_write_data),
+    .SelfWriteStrobe(efpga_self_write_strobe),
+    .cxu_available(cxu_available)
   );
 
 endmodule
