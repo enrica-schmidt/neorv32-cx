@@ -18,5 +18,6 @@
 `define CSR_GUID_2_C       12'h804
 `define CSR_GUID_3_C       12'h805
 
+`define SIMULATION         1'b1
 
 `endif
