@@ -209,7 +209,10 @@ module neorv32_cpu_alu_cfu (
 
 
   //when new guid is requested (all four guid csrs have been written), this module checks if the cxu corresponding to that guid is present on the efpga, if not, configures it. asserts cxu_available as soon as the cxu is available (with or without reconfiguration)
-  neorv32_cfu_config_efpga config_efpga (
+  neorv32_cfu_config_efpga #(
+    .MAX_BITBYTES(6744),
+    .NR_BITSTREAMS_SRAM(2)
+  ) config_efpga (
     .clk(clk_i),
     .resetn(rstn_i),
     .new_guid_requested(&new_guid_requested),

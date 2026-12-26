@@ -1,6 +1,9 @@
 `default_nettype none
 
-module neorv32_cfu_config_efpga (
+module neorv32_cfu_config_efpga #(
+    parameter MAX_BITBYTES       = 6744, //16384
+    parameter NR_BITSTREAMS_SRAM = 2
+)(
     input wire clk,
     input wire resetn,
     //input wire start_config,
@@ -16,16 +19,14 @@ module neorv32_cfu_config_efpga (
     // reg [7:0] bitstream [MAX_BITBYTES];// = '{8'ha, 8'hb, 8'hc, 8'hd, 8'he, 8'hf};
     wire [31:0] bitstream_word;
     reg [127:0] configured_guids [1:0] = '{128'h0, 128'h0};
-    localparam MAX_BITBYTES  = 16;//6744; //16384
-    localparam NR_BITSTREAMS = 2;
-    localparam ADDR_WIDTH    = $clog2((NR_BITSTREAMS * MAX_BITBYTES) / 4);
+    localparam ADDR_WIDTH    = $clog2((NR_BITSTREAMS_SRAM * MAX_BITBYTES) / 4);
     reg [ADDR_WIDTH-1:0] bitstream_start_addr;
     reg [ADDR_WIDTH-1:0] bitstream_addr;
     integer i;
     reg start_config, config_done = 1'b0;
 
     bitstream_mem #(
-        .NR_BITSTREAMS(NR_BITSTREAMS),
+        .NR_BITSTREAMS(NR_BITSTREAMS_SRAM),
         .MAX_BITBYTES(MAX_BITBYTES) //should be divisible by four (pad with 0s at the end)
     ) mem (
         .clk(clk),
